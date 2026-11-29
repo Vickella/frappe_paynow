@@ -205,6 +205,7 @@ class PaynowTransaction(Document):
             "received_amount": self.amount,
             "reference_no": self.paynow_reference or self.name,
             "reference_date": nowdate(),
+            "custom_remarks": 1,
             "remarks": f"Paynow {self.name} ({self.customer_payment_id})",
         }
         if self.sales_invoice and frappe.db.get_value("Sales Invoice", self.sales_invoice, "docstatus") == 1:

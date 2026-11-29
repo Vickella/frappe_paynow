@@ -127,6 +127,28 @@ class TestFrappePaynow(FrappeTestCase):
         self.assertTrue(tx.payment_entry)
         pe1 = tx.payment_entry
 
+        pe = frappe.get_doc("Payment Entry", pe1)
+        self.assertEqual(pe.docstatus, 1)
+        self.assertEqual(pe.payment_type, "Receive")
+        self.assertEqual(pe.company, company)
+        self.assertEqual(pe.party_type, "Customer")
+        self.assertEqual(pe.party, cust.name)
+        self.assertEqual(pe.mode_of_payment, "Paynow EcoCash")
+        self.assertEqual(pe.paid_to, cash_acc)
+        self.assertEqual(pe.paid_from_account_currency, currency)
+        self.assertEqual(pe.paid_to_account_currency, currency)
+        self.assertEqual(float(pe.paid_amount), 50.0)
+        self.assertEqual(float(pe.received_amount), 50.0)
+        self.assertEqual(pe.reference_no, "PNFRAPPE01")
+        self.assertIn(cust.paynow_customer_id, pe.remarks)
+
+        mop_account = frappe.db.get_value(
+            "Mode of Payment Account",
+            {"parent": "Paynow EcoCash", "company": company},
+            "default_account",
+        )
+        self.assertEqual(mop_account, cash_acc)
+
         # Duplicate callback must not create a second Payment Entry
         tx.process_paynow_payload(payload, source="callback", verify_with_poll=False)
         tx.reload()
@@ -190,7 +212,18 @@ class TestFrappePaynow(FrappeTestCase):
             "enabled": 1,
         }).insert(ignore_permissions=True)
 
-        if not frappe.db.exists("Paynow Journal Mapping", f"{company}-{currency}-OneMoney"):
+        mapping_name = f"{company}-{currency}-OneMoney"
+        if frappe.db.exists("Paynow Journal Mapping", mapping_name):
+            frappe.db.set_value(
+                "Paynow Journal Mapping",
+                mapping_name,
+                {
+                    "merchant": merchant.name,
+                    "account": cash_acc,
+                    "enabled": 1,
+                },
+            )
+        else:
             frappe.get_doc({
                 "doctype": "Paynow Journal Mapping",
                 "company": company,
@@ -220,8 +253,42 @@ class TestFrappePaynow(FrappeTestCase):
             )
 
         self.assertTrue(res.get("reference"))
-        tx_cust = frappe.db.get_value("Paynow Transaction", res["reference"], "customer")
-        self.assertEqual(tx_cust, student.customer)
+        tx = frappe.get_doc("Paynow Transaction", res["reference"])
+        self.assertEqual(tx.customer, student.customer)
+
+        paid_payload = {
+            "reference": tx.name,
+            "paynowreference": "PNSCHOOL01",
+            "amount": "120.00",
+            "status": "Paid",
+        }
+        paid_payload["hash"] = compute_paynow_hash(paid_payload, "secret-key-school")
+        tx.process_paynow_payload(paid_payload, source="poll", verify_with_poll=False)
+        tx.reload()
+
+        self.assertEqual(tx.status, "Posted", tx.failure_reason)
+        school_pe = frappe.get_doc("Payment Entry", tx.payment_entry)
+        self.assertEqual(school_pe.docstatus, 1)
+        self.assertEqual(school_pe.party, student.customer)
+        self.assertEqual(school_pe.mode_of_payment, "Paynow OneMoney")
+        self.assertEqual(school_pe.paid_to, cash_acc)
+        self.assertEqual(float(school_pe.paid_amount), 120.0)
+        self.assertEqual(float(school_pe.received_amount), 120.0)
+        self.assertEqual(school_pe.reference_no, "PNSCHOOL01")
+
+        receipt_item = frappe.db.get_value(
+            "Receipt Item",
+            {"parenttype": "Receipting", "fee_item": ["like", f"%{school_pe.name}%"]},
+            ["parent", "allocated"],
+            as_dict=True,
+        )
+        self.assertTrue(receipt_item, "Paid school transaction should create a linked Receipting record")
+        receipt = frappe.get_doc("Receipting", receipt_item.parent)
+        self.assertEqual(receipt.docstatus, 1)
+        self.assertEqual(receipt.student_name, student.name)
+        self.assertEqual(receipt.account, cash_acc)
+        self.assertEqual(receipt.currency, currency)
+        self.assertEqual(float(receipt_item.allocated), 120.0)
 
     def test_04_duplicate_callback_idempotency_and_failed_status(self):
         from frappe_paynow.frappe_paynow.api import callback

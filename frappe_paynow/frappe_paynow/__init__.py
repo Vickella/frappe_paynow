@@ -1,0 +1,1 @@
+"""Frappe Paynow application module."""

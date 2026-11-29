@@ -1,0 +1,137 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+          <h4 class="mb-0">Make a Payment</h4>
+          <span class="badge bg-light text-primary">Paynow Zimbabwe</span>
+        </div>
+        <div class="card-body p-4">
+          <div id="paynow-error" class="alert alert-danger d-none"></div>
+          <form id="paynow-portal-form">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Customer / Student Payment ID *</label>
+              <input type="text" id="customer_payment_id" class="form-control form-control-lg text-uppercase"
+                     maxlength="8" minlength="8" pattern="[A-Z][0-9]{6}[A-Z]" required placeholder="e.g. R127645T"
+                     autocomplete="off" aria-describedby="payment-id-help">
+              <div id="payment-id-help" class="form-text">One letter, six digits, then one letter.</div>
+            </div>
+            <div class="row">
+              <div class="col-7 mb-3">
+                <label class="form-label fw-semibold">Amount *</label>
+                <input type="number" id="amount" class="form-control form-control-lg" step="0.01" min="0.01" required placeholder="100.00">
+              </div>
+              <div class="col-5 mb-3">
+                <label class="form-label fw-semibold">Currency *</label>
+                <select id="currency" class="form-select form-select-lg" required>
+                  {% for c in currencies %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Payment Method *</label>
+              <select id="payment_method" class="form-select form-select-lg" required>
+                {% for m in methods %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="mb-3" id="phone-group">
+              <label class="form-label fw-semibold">Mobile Number (10 digits) *</label>
+              <input type="tel" id="payer_phone" class="form-control" maxlength="10" minlength="10"
+                     pattern="07[0-9]{8}" inputmode="numeric" placeholder="0771234567">
+            </div>
+            <div class="alert alert-info d-none mb-3 py-2 small" id="card-hint">
+              You will be redirected to Paynow's secure checkout page to enter your card or bank details. Card details are never handled by this site.
+            </div>
+            <div class="alert alert-info mb-3 py-2 small" id="mobile-hint">
+              Paynow will send an authorization prompt to this mobile number. Approve it on the handset to complete payment.
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email Address</label>
+              <input type="email" id="payer_email" class="form-control" maxlength="120" placeholder="you@example.com">
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Payment Description</label>
+              <input type="text" id="description" class="form-control" maxlength="120" placeholder="Tuition / Account Payment">
+            </div>
+            <button type="submit" id="submit-btn" class="btn btn-primary btn-lg w-100">PROCEED TO PAY</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const cid = document.getElementById("customer_payment_id");
+  const phone = document.getElementById("payer_phone");
+  const methodEl = document.getElementById("payment_method");
+  const phoneGroup = document.getElementById("phone-group");
+  const cardHint = document.getElementById("card-hint");
+  const mobileHint = document.getElementById("mobile-hint");
+  const errBox = document.getElementById("paynow-error");
+  const btn = document.getElementById("submit-btn");
+  const currencyEl = document.getElementById("currency");
+  const paymentOptions = {{ payment_options_json | safe }};
+
+  function syncAvailableMethods() {
+    const configured = paymentOptions[currencyEl.value];
+    if (!configured || !configured.length) return;
+    const previous = methodEl.value;
+    methodEl.replaceChildren(...configured.map(function (method) {
+      const option = document.createElement("option");
+      option.value = method;
+      option.textContent = method;
+      return option;
+    }));
+    if (configured.includes(previous)) methodEl.value = previous;
+    syncMethodUI();
+  }
+
+  function syncMethodUI() {
+    const isCard = methodEl.value === "Bank / Card";
+    phoneGroup.classList.toggle("d-none", isCard);
+    cardHint.classList.toggle("d-none", !isCard);
+    mobileHint.classList.toggle("d-none", isCard);
+    phone.required = !isCard;
+    if (isCard) phone.value = "";
+    btn.textContent = isCard ? "CONTINUE TO SECURE CHECKOUT" : "SEND PAYMENT PROMPT";
+  }
+  methodEl.addEventListener("change", syncMethodUI);
+  currencyEl.addEventListener("change", syncAvailableMethods);
+  syncAvailableMethods();
+
+  cid.addEventListener("input", () => { cid.value = cid.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); });
+  phone.addEventListener("input", () => { phone.value = phone.value.replace(/\D/g, "").slice(0, 10); });
+
+  document.getElementById("paynow-portal-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    errBox.classList.add("d-none");
+    btn.disabled = true;
+    btn.textContent = "Processing...";
+    try {
+      const r = await frappe.call({
+        method: "frappe_paynow.frappe_paynow.api.submit_payment",
+        args: {
+          customer_payment_id: cid.value,
+          amount: document.getElementById("amount").value,
+          currency: document.getElementById("currency").value,
+          payment_method: document.getElementById("payment_method").value,
+          payer_phone: phone.value,
+          payer_email: document.getElementById("payer_email").value,
+          description: document.getElementById("description").value,
+        }
+      });
+      const res = r.message || {};
+      window.location.href = res.redirect_url || res.status_url;
+    } catch (err) {
+      errBox.textContent = (err && err.message) || "Unable to initiate payment.";
+      errBox.classList.remove("d-none");
+      btn.disabled = false;
+      syncMethodUI();
+    }
+  });
+});
+</script>
+{% endblock %}

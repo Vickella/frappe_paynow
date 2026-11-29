@@ -1,0 +1,154 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"fp_hdr_1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Frappe Paynow</b></span>\",\"col\":12}},{\"id\":\"fp_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Paynow Transactions\",\"col\":4}},{\"id\":\"fp_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Paynow Merchants\",\"col\":4}},{\"id\":\"fp_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Journal Mappings\",\"col\":4}},{\"id\":\"fp_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Payments\",\"col\":4}},{\"id\":\"fp_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customers\",\"col\":4}},{\"id\":\"fp_sp_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fp_crd_1\",\"type\":\"card\",\"data\":{\"card_name\":\"Paynow Operations\",\"col\":6}},{\"id\":\"fp_crd_2\",\"type\":\"card\",\"data\":{\"card_name\":\"ERPNext Accounting & Customers\",\"col\":6}}]",
+ "creation": "2026-11-25 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "credit-card",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Frappe Paynow",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Paynow Operations",
+   "link_count": 0,
+   "link_to": "",
+   "link_type": "",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Paynow Transaction",
+   "link_count": 0,
+   "link_to": "Paynow Transaction",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Paynow Merchant",
+   "link_count": 0,
+   "link_to": "Paynow Merchant",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Mode of Payment",
+   "link_count": 0,
+   "link_to": "Mode of Payment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Paynow Journal Mapping",
+   "link_count": 0,
+   "link_to": "Paynow Journal Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "ERPNext Accounting & Customers",
+   "link_count": 0,
+   "link_to": "",
+   "link_type": "",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Customer",
+   "link_count": 0,
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Payment Entry",
+   "link_count": 0,
+   "link_to": "Payment Entry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Invoice",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "module": "Frappe Paynow",
+ "name": "Frappe Paynow",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 15.0,
+ "shortcuts": [
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Paynow Transactions",
+   "link_to": "Paynow Transaction",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Paynow Merchants",
+   "link_to": "Paynow Merchant",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Journal Mappings",
+   "link_to": "Paynow Journal Mapping",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "label": "Customer Payments",
+   "link_to": "Payment Entry",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Customers",
+   "link_to": "Customer",
+   "type": "DocType"
+  }
+ ],
+ "title": "Frappe Paynow"
+}

@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "autoname": "field:merchant_name",
+ "creation": "2026-11-25 08:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "merchant_name",
+  "company",
+  "mode",
+  "currency",
+  "test_auth_email",
+  "enabled",
+  "column_break_1",
+  "integration_id",
+  "integration_key",
+  "accept_usd",
+  "accept_zwg",
+  "section_break_2",
+  "default_clearing_account",
+  "default_fee_account",
+  "min_amount",
+  "max_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "merchant_name",
+   "fieldtype": "Data",
+   "label": "Merchant Profile Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "Test\nLive",
+   "default": "Test",
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "options": "Currency",
+   "label": "Integration Currency",
+   "default": "USD",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "test_auth_email",
+   "fieldtype": "Data",
+   "label": "Test Mode Merchant Email",
+   "depends_on": "eval:doc.mode=='Test'"
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "integration_id",
+   "fieldtype": "Data",
+   "label": "Paynow Integration ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "integration_key",
+   "fieldtype": "Password",
+   "label": "Paynow Integration Key",
+   "reqd": 1
+  },
+  {
+   "fieldname": "accept_usd",
+   "fieldtype": "Check",
+   "label": "Accept USD",
+   "default": 1
+  },
+  {
+   "fieldname": "accept_zwg",
+   "fieldtype": "Check",
+   "label": "Accept ZWG",
+   "default": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Accounting & Limits"
+  },
+  {
+   "fieldname": "default_clearing_account",
+   "fieldtype": "Link",
+   "label": "Default Clearing Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_fee_account",
+   "fieldtype": "Link",
+   "label": "Processing Fee Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "min_amount",
+   "fieldtype": "Currency",
+   "label": "Minimum Amount",
+   "default": 1
+  },
+  {
+   "fieldname": "max_amount",
+   "fieldtype": "Currency",
+   "label": "Maximum Amount",
+   "default": 100000
+  }
+ ],
+ "module": "Frappe Paynow",
+ "name": "Paynow Merchant",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

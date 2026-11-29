@@ -1,0 +1,17 @@
+[project]
+name = "frappe_paynow"
+authors = [
+    { name = "Frappe Paynow Contributors" }
+]
+description = "Paynow Zimbabwe payment gateway for Frappe and ERPNext"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+license = { file = "license.txt" }
+dependencies = [
+    "requests>=2.28.0"
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
